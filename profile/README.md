@@ -4,6 +4,8 @@
 
 MissingLynk is an effort to open up FPV devices built on the Artosyn "ArtLynk" platform - the **Proxima-9311 application SoC paired with the AR8030 digital-RF link chip** (the SoC does the video/compute, the external SDIO-attached AR8030 does the radio). The platform spans both ends of the link and many brands: **receivers** (goggles with built-in displays, receiver boxes with HDMI out) and **transmitters** (air units / VTXs with their various cameras).
 
+> **DISCLAIMER:** This is not ready for prime time yet. There will be a configurator at some point and an easy way to get things going. For now getting things flashed is a manual process and you will need a Linux machine to get everything built and running.
+
 The core idea: because so many brands ship the **same** Proxima-9311 + AR8030 silicon under different closed firmware, one open stack can make them all speak to each other - a goggle from one vendor flying an air unit from another, without the artificial per-brand incompatibilities the closed firmware imposes. The path is to progressively replace the closed vendor stack with an open, reproducible one - open kernel, open rootfs, open video pipeline, open on-screen menu, and an open RF link daemon - all validated on real hardware and fully revertible. A practical payoff of that openness: pull the live flight feed over the network **while the pilot still sees it**.
 
 The work started on a BetaFPV VR04 HD goggle (firmware `1.0.44.rel`, product `P1_GND_VR04`), which is the reference device most things are proven on, but the Proxima-9311 + AR8030 combo and its BSP are shared across the ArtLynk-based device family, so much of what's here should carry over. It grew from a single `ssh` probe into a full reverse-engineering and enablement project.
