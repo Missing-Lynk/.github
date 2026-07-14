@@ -1,12 +1,16 @@
 # MissingLynk
 
-**Open firmware, tooling, and reverse-engineering for Artosyn "ArtLynk"-based FPV devices.**
+**One open, vendor-neutral firmware stack for Artosyn "ArtLynk"-based FPV devices - so hardware from any brand can interoperate.**
 
-MissingLynk is an effort to open up FPV devices built on the Artosyn "ArtLynk" platform - the **Proxima-9311 application SoC paired with the AR8030 digital-RF link chip** (the SoC does the video/compute, the external SDIO-attached AR8030 does the radio). The platform spans both ends of the link and many brands: **receivers** (goggles with built-in displays, receiver boxes with HDMI out) and **transmitters** (air units / VTXs with their various cameras). The goal: pull the live flight feed over the network **while the pilot still sees it**, and progressively replace the closed vendor stack with an open, reproducible one - open kernel, open video pipeline, open on-screen menu, and an open RF link daemon - all validated on real hardware and fully revertible.
+MissingLynk is an effort to open up FPV devices built on the Artosyn "ArtLynk" platform - the **Proxima-9311 application SoC paired with the AR8030 digital-RF link chip** (the SoC does the video/compute, the external SDIO-attached AR8030 does the radio). The platform spans both ends of the link and many brands: **receivers** (goggles with built-in displays, receiver boxes with HDMI out) and **transmitters** (air units / VTXs with their various cameras).
+
+The core idea: because so many brands ship the **same** Proxima-9311 + AR8030 silicon under different closed firmware, one open stack can make them all speak to each other - a goggle from one vendor flying an air unit from another, without the artificial per-brand incompatibilities the closed firmware imposes. The path is to progressively replace the closed vendor stack with an open, reproducible one - open kernel, open rootfs, open video pipeline, open on-screen menu, and an open RF link daemon - all validated on real hardware and fully revertible. A practical payoff of that openness: pull the live flight feed over the network **while the pilot still sees it**.
 
 The work started on a BetaFPV VR04 HD goggle (firmware `1.0.44.rel`, product `P1_GND_VR04`), which is the reference device most things are proven on, but the Proxima-9311 + AR8030 combo and its BSP are shared across the ArtLynk-based device family, so much of what's here should carry over. It grew from a single `ssh` probe into a full reverse-engineering and enablement project.
 
-The headline result: `rtsp://<goggle>:554/venc8/stream` delivers live **H.265 / 1080p / ~60 fps** with the goggle display unaffected, from two one-instruction binary patches shipped behind a safe boot hook that never touches the read-only rootfs. Building outward from there, the self-contained open slot-B system is now real on hardware: an open mainline kernel, the AR8030 RF link brought up and streaming H.265 into an open GStreamer pipeline that decodes both video tiles to the panel at **1080p60 zero-copy**, an on-screen OSD, DVR recording to the SD card, and a status LED. The remaining frontier is an Android app that livestreams a flying session.
+The headline result: a **completely open goggle stack, running on real hardware**. An open mainline kernel, an open Alpine rootfs, and open userspace boot the goggle end-to-end: the AR8030 RF link is brought up and associated by an open link daemon, the air unit streams H.265 into an open GStreamer pipeline that decodes both video tiles to the panel at **1080p60 zero-copy**, with an on-screen OSD, DVR recording to the SD card, session logging, and a status LED. The only closed pieces left are two device-loaded firmware blobs: the codec firmware and the AR8030 baseband image. Everything runs from slot B and is fully revertible - stock stays untouched on slot A.
+
+For a zero-reflash quick path there is also the stock-firmware overlay: `rtsp://<goggle>:554/venc8/stream` delivers live **H.265 / 1080p / ~60 fps** with the goggle display unaffected, from two one-instruction binary patches shipped behind a safe boot hook that never touches the read-only rootfs. The remaining frontier is an Android app that livestreams a flying session.
 
 ## The repositories
 
@@ -32,7 +36,7 @@ This is an **independent, unofficial** project, **not affiliated with, authorize
 
 The work is reverse engineering for **interoperability and repair on hardware the author owns**, and is fully reversible. **No proprietary firmware or vendor binaries are distributed** - the repos carry only original documentation, tooling, and patch definitions that you apply to a dump made from your own device. Everything is provided as-is, with no warranty; rooting or patching your goggle is at your own risk.
 
-Original work is licensed per repo: **MPL-2.0** for the host tooling and app (MissingLynk, ml-android), **GPL-3.0** for the on-device stack (ml-userspace, ml-rootfs), **GPL-2.0** for ml-kernel, **CC-BY-SA-4.0** for ml-datasheets. Commercial use is welcome; attribution and share-alike are required, and GPL-3.0 keeps shipped devices user-flashable. Vendor firmware and binaries are not covered by these licenses and are not distributed here.
+Each repo carries its own license; original work is open and commercial use is welcome.
 
 ## Support
 
